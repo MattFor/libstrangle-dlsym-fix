@@ -89,7 +89,7 @@ gcc-32bit
 ```
 
 ### Addendum
-All credit goes to [milaq](https://github.com/milaq/libstrangle) for creating this.  
+All credit goes to [torkel104](https://gitlab.com/torkel104/libstrangle) for creating this (mirrored on GitHub as [milaq/libstrangle](https://github.com/milaq/libstrangle)).  
 It is however, extremely outdated, and I needed it for my games.
 
 The error that appeared was this:  
@@ -163,4 +163,4 @@ Now everything works!
 
 ## License
 
-GPL-3.0, see [COPYING](COPYING). By [MattFor](https://github.com/MattFor), forked from [milaq/libstrangle](https://github.com/milaq/libstrangle).
+GPL-3.0, see [COPYING](COPYING). By [MattFor](https://github.com/MattFor), forked from [torkel104/libstrangle](https://gitlab.com/torkel104/libstrangle).
