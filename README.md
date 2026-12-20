@@ -4,6 +4,8 @@
 
 My fork of libstrangle, a frame rate limiter for Linux, with a dlsym fix.
 
+![An OpenGL app with Mesa's frame-rate graph: about 1,150 fps uncapped, and a flat 60 fps under strangle 60](screenshots/frame-cap.png)
+
 ## Usage
 Cap the FPS (frames per second) of a chosen game by using the included script `strangle`
 Example:
