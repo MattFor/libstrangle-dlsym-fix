@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the 32-bit toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-multilib g++-multilib libx11-dev mesa-common-dev
+
+      - name: Build
+        run: make -j2
+
+      - name: Test
+        run: make check
+
+      - name: Install into a staging folder
+        run: |
+          make DESTDIR="$PWD/stage" install-common install-32 install-64
+          test -x stage/usr/local/bin/strangle
+          test -e stage/usr/local/lib/libstrangle/lib32/libstrangle.so
