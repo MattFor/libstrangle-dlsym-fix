@@ -72,8 +72,11 @@ Might crash if used together with other libs that hijack dlsym, such as Steam Ov
 Typically you'll use these commands to build the program
 ```
 make
+make check
 sudo make install
 ```
+
+`make check` runs a small 64-bit and 32-bit program under the library.
 
 **Debian**, **Ubuntu** and derivates may need some or all of these packages:
 ```
@@ -149,17 +152,19 @@ void* real_dlsym(void* handle, const char* name)
         	return NULL;
         }
 
-        the_real_dlsym = (void* (*)(void*, const char*)) dlvsym(libdl, "dlsym", "GLIBC_2.2.5");
-
-        if (!the_real_dlsym) 
+        // The version differs per architecture. A plain dlsym() here would call our own hook again, without end.
+        static const char* const versions[] = { "GLIBC_2.34", "GLIBC_2.2.5", "GLIBC_2.0", "GLIBC_2.17" };
+        for (size_t i = 0; !the_real_dlsym && i < sizeof(versions) / sizeof(versions[0]); i++)
         {
-        	the_real_dlsym = (void* (*)(void*, const char*)) dlsym(RTLD_NEXT, "dlsym");
+        	the_real_dlsym = (void* (*)(void*, const char*)) dlvsym(libdl, "dlsym", versions[i]);
         }
     }
 
     return the_real_dlsym ? the_real_dlsym(handle, name) : NULL;
 }
 ```
+
+The lookup by version matters for 32-bit programs: with a plain `dlsym` there, the hook called itself without end and each program that uses `dlsym` crashed.
 
 Now everything works!
 

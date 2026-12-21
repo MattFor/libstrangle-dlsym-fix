@@ -14,12 +14,6 @@ stranglevk
 
 *.log
 *.cache
-src/
-pkg/
-
-!archlinux/*.patch
-!archlinux/PKGBUILD
-!archlinux/*.install
 
 .vscode/
 .idea/

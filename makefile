@@ -26,7 +26,7 @@ VK_SOURCES=\
 	$(wildcard $(SOURCEDIR)/vulkan/*.c) \
 	$(wildcard $(SOURCEDIR)/vulkan/*.cpp)
 
-.PHONY: all 32-bit 64-bit native ld clean uninstall install install-32 install-64 install-ld install-common install-native
+.PHONY: all check 32-bit 64-bit native ld clean uninstall install install-32 install-64 install-ld install-common install-native
 
 all: 32-bit 64-bit ld
 
@@ -81,6 +81,13 @@ $(BUILDDIR)/libstrangle_native_nodlsym.so: | $(BUILDDIR)
 $(BUILDDIR)/libstrangle_vk_native.so: | $(BUILDDIR)
 	$(CXX) $(CXXFLAGS) $(LDXXFLAGS) -o $@ $(VK_SOURCES) $(LDXXLIBS)
 
+# A program that calls dlsym must run with the hook preloaded, in each word size.
+check: $(BUILDDIR)/libstrangle64.so $(BUILDDIR)/libstrangle32.so
+	for m in 64 32; do \
+		$(CC) -m$$m -o $(BUILDDIR)/dlsym$$m tests/dlsym.c -ldl && \
+		STRANGLE_FPS=60 LD_PRELOAD=$(BUILDDIR)/libstrangle$$m.so $(BUILDDIR)/dlsym$$m || exit 1; \
+	done
+
 install-common:
 	install -m 0755 -D -T $(SOURCEDIR)/strangle.sh $(DESTDIR)$(bindir)/strangle
 	install -m 0755 -D -T $(SOURCEDIR)/stranglevk.sh $(DESTDIR)$(bindir)/stranglevk
@@ -123,6 +130,8 @@ clean:
 	rm -f $(BUILDDIR)/libstrangle_vk32.so
 	rm -f $(BUILDDIR)/libstrangle_vk_native.so
 	rm -f $(BUILDDIR)/libstrangle.conf
+	rm -f $(BUILDDIR)/dlsym64
+	rm -f $(BUILDDIR)/dlsym32
 
 uninstall:
 	rm -f $(DESTDIR)/etc/ld.so.conf.d/libstrangle.conf
